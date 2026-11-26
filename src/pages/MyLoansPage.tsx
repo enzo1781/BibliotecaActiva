@@ -1,6 +1,9 @@
-import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { LoanTable } from '../components/LoanTable'
+import { Notice } from '../components/Notice'
+import { Page } from '../components/Page'
+import { RetryError } from '../components/RetryError'
+import { hasErrorCode } from '../lib/errors'
 import { returnLoan } from '../lib/loanService'
 import { useMyLoans } from '../lib/useMyLoans'
 import type { Loan } from '../types/loan'
@@ -22,7 +25,7 @@ export function MyLoansPage() {
       setMessage(`Préstamo ${loan.id} devuelto.`)
       reload()
     } catch (error) {
-      if (isAxiosError(error) && error.response?.status === 409) {
+      if (hasErrorCode(error, 409, 'INVALID_STATE')) {
         setReturnError('El registro cambió. Actualizando la lista desde el servidor.')
         reload()
       } else {
@@ -34,25 +37,19 @@ export function MyLoansPage() {
   }
 
   return (
-    <main>
-      <h1>Mis operaciones</h1>
-      {message && <p role="status">{message}</p>}
-      {returnError && <p role="alert">{returnError}</p>}
-      {state.status === 'loading' && <p role="status">Cargando…</p>}
+    <Page title="Mis operaciones">
+      {message && <Notice>{message}</Notice>}
+      {returnError && <Notice variant="alert">{returnError}</Notice>}
+      {state.status === 'loading' && <Notice>Cargando…</Notice>}
       {state.status === 'error' && (
-        <div role="alert">
-          <p>No se pudieron cargar tus operaciones.</p>
-          <button type="button" onClick={reload}>
-            Reintentar
-          </button>
-        </div>
+        <RetryError message="No se pudieron cargar tus operaciones." onRetry={reload} />
       )}
       {state.status === 'success' &&
         (state.loans.length === 0 ? (
-          <p>No tienes operaciones registradas.</p>
+          <Notice>No tienes operaciones registradas.</Notice>
         ) : (
           <LoanTable loans={state.loans} returningId={returningId} onReturn={handleReturn} />
         ))}
-    </main>
+    </Page>
   )
 }

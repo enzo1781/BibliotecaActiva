@@ -1,8 +1,12 @@
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Button } from '../components/Button'
 import { FormField } from '../components/FormField'
+import { Notice } from '../components/Notice'
+import { Page } from '../components/Page'
+import { TextLink } from '../components/TextLink'
 import { useAuth } from '../lib/authContext'
 import { hasErrors, validateEmail } from '../lib/validation'
 import type { FieldErrors } from '../lib/validation'
@@ -49,11 +53,10 @@ export function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Iniciar sesión</h1>
-      {registered && <p role="status">Registro exitoso. Ya puedes iniciar sesión.</p>}
-      <form onSubmit={handleSubmit} noValidate>
-        {formError && <p role="alert">{formError}</p>}
+    <Page title="Iniciar sesión" narrow>
+      {registered && <Notice>Registro exitoso. Ya puedes iniciar sesión.</Notice>}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+        {formError && <Notice variant="alert">{formError}</Notice>}
         <FormField
           label="Correo"
           type="email"
@@ -70,13 +73,13 @@ export function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
-        <button type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting}>
           {submitting ? 'Enviando…' : 'Entrar'}
-        </button>
+        </Button>
       </form>
       <p>
-        ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
+        ¿No tienes cuenta? <TextLink to="/register">Regístrate</TextLink>
       </p>
-    </main>
+    </Page>
   )
 }

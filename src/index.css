@@ -1,3 +1,1 @@
-/* Sin preflight: se conservan los estilos por defecto del navegador. */
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss';

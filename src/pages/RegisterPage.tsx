@@ -1,8 +1,12 @@
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '../components/Button'
 import { FormField } from '../components/FormField'
+import { Notice } from '../components/Notice'
+import { Page } from '../components/Page'
+import { TextLink } from '../components/TextLink'
 import { registerUser } from '../lib/authService'
 import { hasErrors, validateEmail, validateName, validatePassword } from '../lib/validation'
 import type { FieldErrors } from '../lib/validation'
@@ -14,7 +18,6 @@ function registerErrorMessage(error: unknown): string {
   }
   return 'No se pudo completar el registro.'
 }
-
 export function RegisterPage() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
@@ -46,10 +49,9 @@ export function RegisterPage() {
   }
 
   return (
-    <main>
-      <h1>Registro</h1>
-      <form onSubmit={handleSubmit} noValidate>
-        {formError && <p role="alert">{formError}</p>}
+    <Page title="Registro" narrow>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+        {formError && <Notice variant="alert">{formError}</Notice>}
         <FormField
           label="Nombre"
           type="text"
@@ -74,13 +76,13 @@ export function RegisterPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
-        <button type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting}>
           {submitting ? 'Enviando…' : 'Registrarse'}
-        </button>
+        </Button>
       </form>
       <p>
-        ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+        ¿Ya tienes cuenta? <TextLink to="/login">Inicia sesión</TextLink>
       </p>
-    </main>
+    </Page>
   )
 }

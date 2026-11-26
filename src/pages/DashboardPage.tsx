@@ -1,6 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
 import { MaterialTable } from '../components/MaterialTable'
+import { Notice } from '../components/Notice'
+import { Page } from '../components/Page'
 import { Pagination } from '../components/Pagination'
+import { RetryError } from '../components/RetryError'
 import { useMaterials } from '../lib/useMaterials'
 
 export function DashboardPage() {
@@ -10,21 +13,15 @@ export function DashboardPage() {
   const { state, retry } = useMaterials(page)
 
   return (
-    <main>
-      <h1>Dashboard</h1>
-      {state.status === 'loading' && <p role="status">Cargando…</p>}
+    <Page title="Dashboard">
+      {state.status === 'loading' && <Notice>Cargando…</Notice>}
       {state.status === 'error' && (
-        <div role="alert">
-          <p>No se pudo cargar la lista de materiales.</p>
-          <button type="button" onClick={retry}>
-            Reintentar
-          </button>
-        </div>
+        <RetryError message="No se pudo cargar la lista de materiales." onRetry={retry} />
       )}
       {state.status === 'success' && (
         <>
           {state.data.content.length === 0 ? (
-            <p>No hay materiales para mostrar.</p>
+            <Notice>No hay materiales para mostrar.</Notice>
           ) : (
             <MaterialTable materials={state.data.content} />
           )}
@@ -35,6 +32,6 @@ export function DashboardPage() {
           />
         </>
       )}
-    </main>
+    </Page>
   )
 }

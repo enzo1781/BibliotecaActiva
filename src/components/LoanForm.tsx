@@ -1,14 +1,17 @@
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { hasErrorCode } from '../lib/errors'
 import { createLoan } from '../lib/loanService'
 import { validateLoanDays } from '../lib/validation'
+import { Button } from './Button'
 import { FormField } from './FormField'
+import { Notice } from './Notice'
 
 interface Props {
   materialId: number
   refreshing: boolean
-  onSuccess: () => void
+  onRefresh: () => void
 }
 
 function loanErrorMessage(error: unknown): string {
@@ -20,7 +23,7 @@ function loanErrorMessage(error: unknown): string {
   return 'No se pudo registrar el préstamo.'
 }
 
-export function LoanForm({ materialId, refreshing, onSuccess }: Props) {
+export function LoanForm({ materialId, refreshing, onRefresh }: Props) {
   const [days, setDays] = useState('')
   const [daysError, setDaysError] = useState('')
   const [formError, setFormError] = useState('')
@@ -38,21 +41,27 @@ export function LoanForm({ materialId, refreshing, onSuccess }: Props) {
 
     setSubmitting(true)
     try {
-      await createLoan({ materialId, days: Number(days) })
-      setConfirmation(`Préstamo registrado. Días de préstamo: ${Number(days)}.`)
+      const loan = await createLoan(materialId, { days: Number(days) })
+      const identifier = loan?.id === undefined ? '' : ` ${loan.id}`
+      setConfirmation(`Préstamo${identifier} registrado. Días de préstamo: ${Number(days)}.`)
       setDays('')
-      onSuccess()
+      onRefresh()
     } catch (requestError) {
-      setFormError(loanErrorMessage(requestError))
+      if (hasErrorCode(requestError, 409, 'NO_COPIES')) {
+        setFormError('El material ya no tiene ejemplares disponibles.')
+        onRefresh()
+      } else {
+        setFormError(loanErrorMessage(requestError))
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      {formError && <p role="alert">{formError}</p>}
-      {confirmation && <p role="status">{confirmation}</p>}
+    <form onSubmit={handleSubmit} noValidate className="flex max-w-sm flex-col gap-3">
+      {formError && <Notice variant="alert">{formError}</Notice>}
+      {confirmation && <Notice>{confirmation}</Notice>}
       <FormField
         label="Días de préstamo"
         type="number"
@@ -63,9 +72,9 @@ export function LoanForm({ materialId, refreshing, onSuccess }: Props) {
         onChange={(e) => setDays(e.target.value)}
         error={daysError}
       />
-      <button type="submit" disabled={submitting || refreshing}>
+      <Button type="submit" disabled={submitting || refreshing}>
         {submitting ? 'Enviando…' : 'Solicitar préstamo'}
-      </button>
+      </Button>
     </form>
   )
 }

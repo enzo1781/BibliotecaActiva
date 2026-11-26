@@ -1,4 +1,6 @@
 import type { Loan } from '../types/loan'
+import { Button } from './Button'
+import { DataTable } from './DataTable'
 
 interface Props {
   loans: Loan[]
@@ -8,33 +10,24 @@ interface Props {
 
 export function LoanTable({ loans, returningId, onReturn }: Props) {
   return (
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Identificador</th>
-          <th scope="col">Material</th>
-          <th scope="col">Días de préstamo</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        {loans.map((loan) => (
-          <tr key={loan.id}>
-            <td>{loan.id}</td>
-            <td>{loan.materialTitle}</td>
-            <td>{loan.days}</td>
-            <td>{loan.status}</td>
-            <td>
-              {loan.status === 'ACTIVE' && (
-                <button type="button" disabled={returningId !== null} onClick={() => onReturn(loan)}>
-                  {returningId === loan.id ? 'Devolviendo…' : 'Devolver'}
-                </button>
-              )}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <DataTable
+      rows={loans}
+      rowKey={(loan) => loan.id}
+      columns={[
+        { header: 'Identificador', render: (loan) => loan.id },
+        { header: 'Material', render: (loan) => loan.materialTitle },
+        { header: 'Días de préstamo', render: (loan) => loan.days },
+        { header: 'Estado', render: (loan) => loan.status },
+        {
+          header: 'Acción',
+          render: (loan) =>
+            loan.status === 'ACTIVE' && (
+              <Button disabled={returningId !== null} onClick={() => onReturn(loan)}>
+                {returningId === loan.id ? 'Devolviendo…' : 'Devolver'}
+              </Button>
+            ),
+        },
+      ]}
+    />
   )
 }
