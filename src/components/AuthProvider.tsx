@@ -11,7 +11,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
   }, [])
-
   const login = useCallback(async (email: string, password: string) => {
     const newToken = await loginUser({ email, password })
     localStorage.setItem(TOKEN_KEY, newToken)

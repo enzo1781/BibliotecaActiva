@@ -21,3 +21,11 @@ export function validatePassword(password: string): string {
 export function hasErrors(errors: FieldErrors): boolean {
   return Object.values(errors).some(Boolean)
 }
+
+export function validateLoanDays(days: string): string {
+  const value = Number(days)
+  if (!days.trim() || !Number.isInteger(value) || value < 1 || value > 7) {
+    return 'Ingresa un número entero entre 1 y 7.'
+  }
+  return ''
+}

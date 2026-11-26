@@ -1,13 +1,13 @@
 import { useSearchParams } from 'react-router-dom'
-import { BookTable } from '../components/BookTable'
+import { MaterialTable } from '../components/MaterialTable'
 import { Pagination } from '../components/Pagination'
-import { useBooks } from '../lib/useBooks'
+import { useMaterials } from '../lib/useMaterials'
 
 export function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = Number(searchParams.get('page'))
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1
-  const { state, retry } = useBooks(page)
+  const { state, retry } = useMaterials(page)
 
   return (
     <main>
@@ -15,7 +15,7 @@ export function DashboardPage() {
       {state.status === 'loading' && <p role="status">Cargando…</p>}
       {state.status === 'error' && (
         <div role="alert">
-          <p>No se pudo cargar la lista de libros.</p>
+          <p>No se pudo cargar la lista de materiales.</p>
           <button type="button" onClick={retry}>
             Reintentar
           </button>
@@ -24,9 +24,9 @@ export function DashboardPage() {
       {state.status === 'success' && (
         <>
           {state.data.content.length === 0 ? (
-            <p>No hay libros para mostrar.</p>
+            <p>No hay materiales para mostrar.</p>
           ) : (
-            <BookTable books={state.data.content} />
+            <MaterialTable materials={state.data.content} />
           )}
           <Pagination
             page={page}

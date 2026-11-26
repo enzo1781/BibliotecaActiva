@@ -2,9 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
 import { RequireAuth } from './components/RequireAuth'
 import { DashboardPage } from './pages/DashboardPage'
-import { DetailPage } from './pages/DetailPage'
+import { MaterialDetailPage } from './pages/MaterialDetailPage'
 import { LoginPage } from './pages/LoginPage'
-import { OperationsPage } from './pages/OperationsPage'
+import { MyLoansPage } from './pages/MyLoansPage'
 import { RegisterPage } from './pages/RegisterPage'
 
 export default function App() {
@@ -15,8 +15,8 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/detalle/:id" element={<DetailPage />} />
-          <Route path="/mis-operaciones" element={<OperationsPage />} />
+          <Route path="/materials/:id" element={<MaterialDetailPage />} />
+          <Route path="/my-loans" element={<MyLoansPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

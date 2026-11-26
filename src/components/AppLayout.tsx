@@ -10,7 +10,7 @@ export function AppLayout() {
         <nav aria-label="Principal">
           <NavLink to="/dashboard">Dashboard</NavLink>
           {' | '}
-          <NavLink to="/mis-operaciones">Mis operaciones</NavLink>
+          <NavLink to="/my-loans">Mis operaciones</NavLink>
           {' | '}
           {}
           <button type="button" onClick={logout}>
