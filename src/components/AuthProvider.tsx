@@ -6,8 +6,6 @@ import { loginUser } from '../lib/authService'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
-
-  // Mantiene la sesión sincronizada entre pestañas.
   useEffect(() => {
     const sync = () => setToken(localStorage.getItem(TOKEN_KEY))
     window.addEventListener('storage', sync)
@@ -19,12 +17,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, newToken)
     setToken(newToken)
   }, [])
-
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     setToken(null)
   }, [])
-
   const value = useMemo(
     () => ({ isAuthenticated: Boolean(token), login, logout }),
     [token, login, logout],

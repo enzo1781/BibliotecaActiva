@@ -1,8 +1,5 @@
 import axios from 'axios'
-
 export const TOKEN_KEY = 'token'
-
-// Rutas de autenticación: son públicas y no llevan token.
 export const LOGIN_PATH = '/auth/login'
 export const REGISTER_PATH = '/auth/register'
 
